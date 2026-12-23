@@ -1,6 +1,6 @@
 import { ExtensionMessage, ApiRequestMessage } from "../types";
 
-const API_BASE = "https://persent-backend.onrender.com/api";
+const API_BASE = "https://persent-backend.onrender.com/api/v1";
 
 async function clearAuth(): Promise<void> {
   await chrome.storage.local.remove(["refreshToken", "user"]);
