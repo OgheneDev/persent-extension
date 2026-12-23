@@ -1,6 +1,6 @@
 import { ExtensionMessage, ApiRequestMessage } from "../types";
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "https://persent-backend.onrender.com/api";
 
 async function clearAuth(): Promise<void> {
   await chrome.storage.local.remove(["refreshToken", "user"]);
@@ -17,8 +17,7 @@ async function apiRequest(
   if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
   if (!isFormData) headers["Content-Type"] = "application/json";
 
-  const isAuthRoute = endpoint.startsWith("/auth/");
-  const baseUrl = isAuthRoute ? "http://localhost:5000" : API_BASE;
+  const baseUrl = API_BASE;
 
   const res = await fetch(`${baseUrl}${endpoint}`, {
     method,

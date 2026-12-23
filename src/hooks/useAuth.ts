@@ -22,7 +22,6 @@ export function useAuth() {
         accessTokenRef.current = accessToken;
 
         const user = await authApi.me(accessToken); // ← pass token directly
-        console.log("me() raw response:", user); // check this in extension devtools
         setAuth({ user: user as User });
       } catch {
         await chrome.storage.local.remove("refreshToken");
@@ -79,5 +78,24 @@ export function useAuth() {
 
   const getAccessToken = useCallback(() => accessTokenRef.current, []);
 
-  return { auth, loading, login, register, logout, getAccessToken };
+  const refreshUser = useCallback(async () => {
+    const token = accessTokenRef.current;
+    if (!token) return;
+    try {
+      const user = await authApi.me(token);
+      setAuth({ user: user as User });
+    } catch {
+      /* best effort — if it fails the stale user state remains */
+    }
+  }, []);
+
+  return {
+    auth,
+    loading,
+    login,
+    register,
+    logout,
+    getAccessToken,
+    refreshUser,
+  };
 }

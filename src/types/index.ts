@@ -3,7 +3,7 @@
 export type planType = "free" | "pro" | "growth" | "founder";
 
 export interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
   plan: planType;

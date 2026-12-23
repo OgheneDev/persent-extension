@@ -1,42 +1,39 @@
-import React, { useState } from "react";
-import { LogOut, X, LayoutGrid, Users, Loader2 } from "lucide-react";
+import { useState } from "react";
+import {
+  LogOut,
+  X,
+  LayoutGrid,
+  Users,
+  Loader2,
+  KeyRound,
+  Zap,
+} from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import AuthView from "./views/AuthView";
 import CampaignListView from "./views/CampaignListView";
 import CampaignDetailView from "./views/CampaignDetailView";
 import NewCampaignView from "./views/NewCampaignView";
 import AccountsView from "./views/AccountsView";
+import LicenseView from "./views/LicenseView";
+import { T, styles } from "../constants/sidebar";
+import { SidebarView, SidebarProps } from "../types/sidebar";
+import { formatPlan } from "../utils/sidebar-helpers";
 
-export type SidebarView =
-  | { name: "campaigns" }
-  | { name: "new-campaign" }
-  | { name: "campaign-detail"; campaignId: string }
-  | { name: "accounts" };
+// Your Polar checkout page URL
+const POLAR_CHECKOUT_URL = "https://buy.polar.sh/your-org/persent";
 
-interface SidebarProps {
-  onClose: () => void;
-}
-
-const formatPlan: Record<string, string> = {
-  free: "Free Plan",
-  pro: "Pro Account",
-  growth: "Growth Plan",
-  founder: "Founder",
-};
-
-const T = {
-  bg: "#090e1a",
-  surface: "#111827",
-  border: "rgba(255, 255, 255, 0.08)",
-  accent: "#10b981",
-  accentSoft: "rgba(16, 185, 129, 0.1)",
-  textPrimary: "#ffffff",
-  textSecondary: "#94a3b8",
-  danger: "#f87171",
-};
+const FREE_PLAN = "free";
 
 export default function Sidebar({ onClose }: SidebarProps) {
-  const { auth, loading, login, register, logout, getAccessToken } = useAuth();
+  const {
+    auth,
+    loading,
+    login,
+    register,
+    logout,
+    getAccessToken,
+    refreshUser,
+  } = useAuth();
   const [view, setView] = useState<SidebarView>({ name: "campaigns" });
 
   if (loading) {
@@ -51,6 +48,14 @@ export default function Sidebar({ onClose }: SidebarProps) {
     return <AuthView onLogin={login} onRegister={register} />;
   }
 
+  const isFreePlan = !auth.user.plan || auth.user.plan === FREE_PLAN;
+
+  function handleActivated(_plan: string) {
+    // Refresh user so plan updates everywhere immediately
+    refreshUser();
+    setView({ name: "campaigns" });
+  }
+
   return (
     <div style={styles.root}>
       {/* ── Global Sora Font Injection ── */}
@@ -58,22 +63,19 @@ export default function Sidebar({ onClose }: SidebarProps) {
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap');
         .spin { animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .upgrade-btn:hover { opacity: 0.85 !important; }
+        .license-btn:hover { background: rgba(255,255,255,0.06) !important; }
       `}</style>
 
       {/* ── Header ── */}
       <header style={styles.header}>
         <div style={styles.logoGroup}>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 2L4.5 20.29C4.21 21 4.7 21.75 5.45 21.75H12V2Z"
-              fill={T.accent}
-            />
-            <path
-              d="M12 2L19.5 20.29C19.79 21 19.3 21.75 18.55 21.75H12V2Z"
-              fill={T.accent}
-              fillOpacity="0.4"
-            />
-          </svg>
+          <img
+            src={chrome.runtime.getURL("icons/icon48.png")}
+            width="45"
+            height="45"
+            style={{ borderRadius: 6 }}
+          />
           <span style={styles.title}>Persent</span>
         </div>
         <button style={styles.closeBtn} onClick={onClose}>
@@ -142,7 +144,42 @@ export default function Sidebar({ onClose }: SidebarProps) {
             getAccessToken={getAccessToken}
           />
         )}
+        {view.name === "license" && (
+          <LicenseView
+            onBack={() => setView({ name: "campaigns" })}
+            getAccessToken={getAccessToken}
+            onActivated={handleActivated}
+          />
+        )}
       </main>
+
+      {/* ── Upgrade Banner (free plan only) ── */}
+      {isFreePlan && (
+        <div style={footerStyles.upgradeBanner}>
+          <div style={footerStyles.upgradeText}>
+            <span style={footerStyles.upgradeTitle}>You're on Free</span>
+            <span style={footerStyles.upgradeSub}>100 leads · 1 campaign</span>
+          </div>
+          <div style={footerStyles.upgradeActions}>
+            <button
+              className="upgrade-btn"
+              style={footerStyles.upgradeBtn}
+              onClick={() => window.open(POLAR_CHECKOUT_URL, "_blank")}
+            >
+              <Zap size={13} />
+              Upgrade
+            </button>
+            <button
+              className="license-btn"
+              style={footerStyles.licenseBtn}
+              onClick={() => setView({ name: "license" })}
+              title="Activate license key"
+            >
+              <KeyRound size={13} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Footer / Profile ── */}
       <footer style={styles.footer}>
@@ -159,136 +196,99 @@ export default function Sidebar({ onClose }: SidebarProps) {
             </span>
           </div>
         </div>
-        <button style={styles.logoutBtn} onClick={logout}>
-          <LogOut size={16} />
-        </button>
+        <div style={footerStyles.footerActions}>
+          {/* Paid users can still access license view to see their key */}
+          {!isFreePlan && (
+            <button
+              style={footerStyles.iconBtn}
+              onClick={() => setView({ name: "license" })}
+              title="License key"
+            >
+              <KeyRound size={15} />
+            </button>
+          )}
+          <button style={styles.logoutBtn} onClick={logout}>
+            <LogOut size={16} />
+          </button>
+        </div>
       </footer>
     </div>
   );
 }
 
-const styles: Record<string, React.CSSProperties> = {
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
-    backgroundColor: T.bg,
-    color: T.textPrimary,
-    fontFamily: "'Sora', sans-serif", // Applied globally to the container
-  },
-  header: {
+const footerStyles: Record<string, React.CSSProperties> = {
+  upgradeBanner: {
+    margin: "0 16px 0",
+    padding: "12px 14px",
+    background: "rgba(16, 185, 129, 0.06)",
+    border: "1px solid rgba(16, 185, 129, 0.15)",
+    borderRadius: 14,
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: "24px",
-    borderBottom: `1px solid ${T.border}`,
+    gap: 10,
   },
-  logoGroup: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-  },
-  title: {
-    fontWeight: 700,
-    fontSize: "20px",
-    color: T.textPrimary,
-    letterSpacing: "-0.5px",
-  },
-  closeBtn: {
-    background: "transparent",
-    border: "none",
-    color: T.textSecondary,
-    cursor: "pointer",
-    padding: "4px",
-    display: "flex",
-  },
-  nav: {
-    display: "flex",
-    padding: "12px 24px",
-    gap: "12px",
-    borderBottom: `1px solid ${T.border}`,
-  },
-  navItem: {
-    flex: 1,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    padding: "10px",
-    fontSize: "13px",
-    fontWeight: 600, // Medium weight for buttons
-    color: T.textSecondary,
-    background: "transparent",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    transition: "all 0.2s ease",
-    fontFamily: "'Sora', sans-serif",
-  },
-  navActive: {
-    color: T.accent,
-    background: T.accentSoft,
-  },
-  body: {
-    flex: 1,
-    overflowY: "auto",
-    padding: "0 24px",
-  },
-  footer: {
-    padding: "16px 24px",
-    borderTop: `1px solid ${T.border}`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    background: "rgba(0, 0, 0, 0.1)",
-  },
-  userInfo: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-  },
-  userText: {
+  upgradeText: {
     display: "flex",
     flexDirection: "column",
+    gap: 2,
   },
-  avatar: {
-    width: "32px",
-    height: "32px",
-    borderRadius: "8px",
-    background: T.accent,
-    color: T.bg,
-    fontSize: "12px",
+  upgradeTitle: {
+    fontSize: 12,
     fontWeight: 700,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
+    color: "#ffffff",
   },
-  userName: {
-    fontSize: "13px",
-    fontWeight: 600,
-    color: T.textPrimary,
-  },
-  userRole: {
-    fontSize: "10px",
+  upgradeSub: {
+    fontSize: 10,
+    color: "#94a3b8",
     fontWeight: 500,
-    color: T.textSecondary,
-    textTransform: "uppercase",
   },
-  logoutBtn: {
-    background: "transparent",
-    border: `1px solid ${T.border}`,
-    color: T.textSecondary,
-    cursor: "pointer",
-    padding: "6px",
-    borderRadius: "8px",
+  upgradeActions: {
     display: "flex",
+    alignItems: "center",
+    gap: 6,
+    flexShrink: 0,
   },
-  centered: {
+  upgradeBtn: {
+    display: "flex",
+    alignItems: "center",
+    gap: 5,
+    padding: "7px 12px",
+    background: T.accent,
+    color: "#090e1a",
+    border: "none",
+    borderRadius: 8,
+    fontSize: 12,
+    fontWeight: 700,
+    cursor: "pointer",
+    fontFamily: "'Sora', sans-serif",
+    transition: "opacity 0.2s",
+  },
+  licenseBtn: {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    height: "100%",
-    backgroundColor: T.bg,
-    fontFamily: "'Sora', sans-serif",
+    width: 30,
+    height: 30,
+    background: "rgba(255,255,255,0.04)",
+    border: "1px solid rgba(255,255,255,0.08)",
+    borderRadius: 8,
+    color: "#94a3b8",
+    cursor: "pointer",
+    transition: "background 0.2s",
+  },
+  footerActions: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+  },
+  iconBtn: {
+    background: "none",
+    border: "none",
+    color: "#94a3b8",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    padding: 4,
   },
 };

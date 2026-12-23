@@ -23,7 +23,6 @@ export default defineManifest({
   ],
 
   action: {
-    default_popup: "src/popup/index.html",
     default_icon: {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -39,7 +38,7 @@ export default defineManifest({
 
   web_accessible_resources: [
     {
-      resources: ["src/sidebar/*", "assets/*"],
+      resources: ["src/sidebar/*", "assets/*", "icons/*"],
       matches: ["https://mail.google.com/*"],
     },
   ],

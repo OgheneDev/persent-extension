@@ -201,3 +201,11 @@ export const recipientsApi = {
       accessToken,
     ),
 };
+
+export const licenseApi = {
+  activate: (key: string, accessToken: string) =>
+    request<unknown>("POST", "/license/activate", { key }, false, accessToken),
+
+  status: (accessToken: string) =>
+    request<unknown>("GET", "/license/status", undefined, false, accessToken),
+};

@@ -40,17 +40,12 @@ export default function AuthView({ onLogin, onRegister }: any) {
       {/* Header with Logo SVG (No Background) */}
       <div style={{ padding: "48px 32px 24px" }}>
         <div style={{ marginBottom: 20 }}>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 2L4.5 20.29C4.21 21 4.7 21.75 5.45 21.75H12V2Z"
-              fill={T.accent}
-            />
-            <path
-              d="M12 2L19.5 20.29C19.79 21 19.3 21.75 18.55 21.75H12V2Z"
-              fill={T.accent}
-              fillOpacity="0.4"
-            />
-          </svg>
+          <img
+            src={chrome.runtime.getURL("icons/icon48.png")}
+            width="45"
+            height="45"
+            style={{ borderRadius: 6 }}
+          />
         </div>
         <h1 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.5px" }}>
           {mode === "login" ? "Welcome back" : "Create account"}

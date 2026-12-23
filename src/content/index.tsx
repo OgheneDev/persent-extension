@@ -22,12 +22,7 @@ const THEME = {
 /**
  * Logo SVG Component
  */
-const LOGO_SVG = `
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M12 2L4.5 20.29C4.21 21 4.7 21.75 5.45 21.75H12V2Z" fill="${THEME.accent}"/>
-  <path d="M12 2L19.5 20.29C19.79 21 19.3 21.75 18.55 21.75H12V2Z" fill="${THEME.accent}" fill-opacity="0.4"/>
-</svg>
-`;
+const LOGO_SVG = `<img src="${chrome.runtime.getURL("icons/icon128.png")}" width="45" height="45" style="border-radius:6px"/>`;
 
 function injectSidebar(): void {
   if (document.getElementById(SIDEBAR_ID)) return;
@@ -70,29 +65,28 @@ function injectSidebar(): void {
     bottom: 30px;
     right: 30px;
     z-index: 2147483646;
-    background: ${THEME.buttonBg};
-    border: 1px solid ${THEME.border};
-    width: 56px;
-    height: 56px;
-    border-radius: 16px; 
+    background: transparent;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 0;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 25px ${THEME.shadow};
+    padding: 0;
+    box-shadow: none;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   `;
 
   // Interaction Logic
   toggle.onmouseenter = () => {
     toggle.style.transform = "translateY(-2px)";
-    toggle.style.borderColor = THEME.accent;
-    toggle.style.boxShadow = `0 10px 30px rgba(16, 185, 129, 0.2)`;
+    toggle.style.filter = "drop-shadow(0 0 8px rgba(16, 185, 129, 0.5))";
   };
   toggle.onmouseleave = () => {
     toggle.style.transform = "translateY(0)";
-    toggle.style.borderColor = THEME.border;
-    toggle.style.boxShadow = `0 10px 25px ${THEME.shadow}`;
+    toggle.style.filter = "none";
   };
 
   document.body.appendChild(toggle);

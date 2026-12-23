@@ -1,0 +1,138 @@
+import React from "react";
+
+export const T = {
+  bg: "#090e1a",
+  surface: "#111827",
+  border: "rgba(255, 255, 255, 0.08)",
+  accent: "#10b981",
+  accentSoft: "rgba(16, 185, 129, 0.1)",
+  textPrimary: "#ffffff",
+  textSecondary: "#94a3b8",
+  danger: "#f87171",
+};
+
+export const styles: Record<string, React.CSSProperties> = {
+  root: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    backgroundColor: T.bg,
+    color: T.textPrimary,
+    fontFamily: "'Sora', sans-serif", // Applied globally to the container
+  },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "24px",
+    borderBottom: `1px solid ${T.border}`,
+  },
+  logoGroup: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+  title: {
+    fontWeight: 700,
+    fontSize: "20px",
+    color: T.textPrimary,
+    letterSpacing: "-0.5px",
+  },
+  closeBtn: {
+    background: "transparent",
+    border: "none",
+    color: T.textSecondary,
+    cursor: "pointer",
+    padding: "4px",
+    display: "flex",
+  },
+  nav: {
+    display: "flex",
+    padding: "12px 24px",
+    gap: "12px",
+    borderBottom: `1px solid ${T.border}`,
+  },
+  navItem: {
+    flex: 1,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    padding: "10px",
+    fontSize: "13px",
+    fontWeight: 600, // Medium weight for buttons
+    color: T.textSecondary,
+    background: "transparent",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    transition: "all 0.2s ease",
+    fontFamily: "'Sora', sans-serif",
+  },
+  navActive: {
+    color: T.accent,
+    background: T.accentSoft,
+  },
+  body: {
+    flex: 1,
+    overflowY: "auto",
+    padding: "0 24px",
+  },
+  footer: {
+    padding: "16px 24px",
+    borderTop: `1px solid ${T.border}`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    background: "rgba(0, 0, 0, 0.1)",
+  },
+  userInfo: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+  userText: {
+    display: "flex",
+    flexDirection: "column",
+  },
+  avatar: {
+    width: "32px",
+    height: "32px",
+    borderRadius: "8px",
+    background: T.accent,
+    color: T.bg,
+    fontSize: "12px",
+    fontWeight: 700,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  userName: {
+    fontSize: "13px",
+    fontWeight: 600,
+    color: T.textPrimary,
+  },
+  userRole: {
+    fontSize: "10px",
+    fontWeight: 500,
+    color: T.textSecondary,
+    textTransform: "uppercase",
+  },
+  logoutBtn: {
+    background: "transparent",
+    border: `1px solid ${T.border}`,
+    color: T.textSecondary,
+    cursor: "pointer",
+    padding: "6px",
+    borderRadius: "8px",
+    display: "flex",
+  },
+  centered: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    height: "100%",
+    backgroundColor: T.bg,
+    fontFamily: "'Sora', sans-serif",
+  },
+};
